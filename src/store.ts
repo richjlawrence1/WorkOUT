@@ -80,6 +80,7 @@ interface State {
   addDiary: (date: string, e: Omit<DiaryEntry, 'id'>, food?: Food) => void;
   removeDiary: (date: string, id: string) => void;
   reset: () => void;
+  restore: (state: Record<string, unknown>) => void;
 }
 
 const initial = {
@@ -265,6 +266,9 @@ export const useStore = create<State>()(
         const diary = get().diary;
         set({ diary: { ...diary, [date]: (diary[date] ?? []).filter((x) => x.id !== id) } });
       },
+
+      // Replaces everything with a backup. Fields the backup lacks fall back to defaults.
+      restore: (state) => set({ ...initial, ...(state as object), active: null, photos: [] }),
 
       reset: () => {
         get().photos.forEach((p) => [p.front, p.side, p.back].forEach((r) => r && deletePhoto(r)));

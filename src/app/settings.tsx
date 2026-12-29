@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { EquipmentPicker } from '../components/EquipmentPicker';
+import { exportBackup, pickBackup } from '../lib/backup';
 import { getApiKey, setApiKey } from '../lib/coachChat';
 import { AREAS, type Area } from '../lib/injuries';
 import { DAYS } from '../lib/dates';
@@ -27,6 +28,8 @@ export default function Settings() {
   const [goal, setGoal] = useState<Goal>(profile?.goal ?? 'recomp');
   const [weighInDay, setWeighInDay] = useState(profile?.weighInDay ?? 1);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [backupMsg, setBackupMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, setPending] = useState<{ state: Record<string, unknown>; summary: string } | null>(null);
   const [units, setUnits] = useState<Units>(profile?.units ?? 'kg');
   const [age, setAge] = useState(String(profile?.age ?? ''));
   const [injuries, setInjuries] = useState<Area[]>(profile?.injuries ?? []);
@@ -136,6 +139,33 @@ export default function Settings() {
 
       <Title style={{ fontSize: 26, marginTop: s.xxl }}>Equipment</Title>
       <EquipmentPicker value={equipment} onChange={setEquipment} />
+
+      <Title style={{ fontSize: 26, marginTop: s.xxl }}>Backup</Title>
+      <Small style={{ marginTop: 6, marginBottom: s.md }}>Save everything to a file, or bring it in on another phone or a fresh install. Progress photos are not included.</Small>
+      <Row style={{ gap: s.sm }}>
+        <Button label="Export backup" icon="download" small variant="ghost" style={{ flex: 1 }} onPress={async () => { setPending(null); const r = await exportBackup(); setBackupMsg({ ok: r.ok, text: r.message }); }} />
+        <Button
+          label="Restore backup" icon="upload" small variant="ghost" style={{ flex: 1 }}
+          onPress={async () => {
+            setBackupMsg(null);
+            const r = await pickBackup();
+            if (!r) return;
+            if ('error' in r) return setBackupMsg({ ok: false, text: r.error });
+            setPending(r);
+          }}
+        />
+      </Row>
+      {pending ? (
+        <Card gold style={{ marginTop: s.md }}>
+          <Body>Replace everything on this phone with the backup?</Body>
+          <Small style={{ marginTop: 4 }}>The file holds {pending.summary}. What is on this phone now will be overwritten.</Small>
+          <Row style={{ gap: s.sm, marginTop: s.md }}>
+            <Button label="Cancel" small variant="ghost" onPress={() => setPending(null)} />
+            <Button label="Restore" small onPress={() => { st0.restore(pending.state); setPending(null); leave(); }} />
+          </Row>
+        </Card>
+      ) : null}
+      {backupMsg ? <Small style={{ marginTop: s.sm, color: backupMsg.ok ? c.gold : c.bad }}>{backupMsg.text}</Small> : null}
 
       <Card style={{ marginTop: s.xxl }}>
         <Eyebrow style={{ color: c.bad }}>Start over</Eyebrow>

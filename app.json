@@ -8,9 +8,10 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.workout.trainer",
+      "bundleIdentifier": "com.richjlawrence.workout",
       "infoPlist": {
-        "NSCameraUsageDescription": "WorkOUT uses the camera to scan food barcodes and take your progress photos."
+        "NSCameraUsageDescription": "WorkOUT uses the camera to scan food barcodes and take your progress photos.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -21,7 +22,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.workout.trainer"
+      "package": "com.richjlawrence.workout"
     },
     "web": {
       "favicon": "./assets/favicon.png",

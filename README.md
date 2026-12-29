@@ -73,8 +73,23 @@ node scripts/build-mobility.mjs path/to/exercises.json  # regenerate the mobilit
 - Apple Health sync
 - Live Activity rest timer on the lock screen, and an Apple Watch app
 
+## Install on your own iPhone (no computer needed afterwards)
+
+Requires a paid Apple Developer account. Run these on your computer, in the project folder:
+
+```bash
+npx eas-cli@latest login                              # your Expo account
+npx eas-cli@latest init                               # links the project (first time only)
+npx eas-cli@latest device:create                      # registers your iPhone: open the link on the phone
+npx eas-cli@latest build -p ios --profile preview     # builds in the cloud, about 15 minutes
+```
+
+Open the install link from the build on your phone. On iOS 16 or later, turn on Settings → Privacy & Security → Developer Mode first.
+
+The installed app starts empty. To bring your data over from Expo Go: Settings → Export backup in Expo Go, then Settings → Restore backup in the installed app.
+
 ## Before App Store submission
 
-- Replace the placeholder icon and splash in `assets/`, and set your own `bundleIdentifier` / `package` in `app.json`.
+- Replace the placeholder icon and splash in `assets/`.
 - Build and submit with EAS: `npx eas-cli@latest build -p ios`, then `npx eas-cli@latest submit -p ios`. Requires an Apple Developer account.
 - Add a privacy policy and an in-app credit for Open Food Facts.

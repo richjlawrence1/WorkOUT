@@ -27,7 +27,7 @@ export async function pickPhoto(source: 'camera' | 'library'): Promise<PickResul
     const uri = res.assets[0].uri;
     if (Platform.OS === 'web') return { ref: uri };
     const name = `progress-${uid()}.jpg`;
-    new File(uri).copy(new File(Paths.document, name));
+    await new File(uri).copy(new File(Paths.document, name));
     return { ref: name };
   } catch {
     return { error: "Couldn't save that photo. Please try again." };
